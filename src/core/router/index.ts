@@ -37,13 +37,6 @@ const router = createRouter({
       meta: { requiresAuth: false },
     },
     {
-      // Accessible connecté ou non : le lien reçu par email doit fonctionner dans les deux cas
-      path: '/verify-email',
-      name: 'verifyEmail',
-      component: () => import('@/features/auth/VerifyEmail.vue'),
-      meta: { requiresAuth: false, allowAuthenticated: true },
-    },
-    {
       path: '/',
       component: Main,
       meta: { requiresAuth: true },
@@ -89,7 +82,7 @@ router.beforeEach((to, from, next) => {
     } else {
       next()
     }
-  } else if (!requiresAuth && userStore.isAuthenticated && !to.meta.allowAuthenticated) {
+  } else if (!requiresAuth && userStore.isAuthenticated) {
     if (to.name !== 'home') {
       next({ name: 'home' })
     } else {
