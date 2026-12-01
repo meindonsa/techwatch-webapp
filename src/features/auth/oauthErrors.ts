@@ -4,7 +4,7 @@
  */
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   email_exists:
-    'Un compte existe déjà avec cet email. Connecte-toi avec ton mot de passe, puis lie Google ou GitHub depuis ton profil.',
+    "Un compte existe déjà avec cet email. Connecte-toi avec ton mot de passe, puis lie Google ou GitHub depuis ton profil (ou confirme ton email via le lien reçu à l'inscription, puis réessaie).",
   email_not_verified: "Ton email n'est pas vérifié chez ce fournisseur. Vérifie-le puis réessaie.",
   access_denied: 'Connexion annulée.',
   invalid_state: 'La session de connexion a expiré. Réessaie.',
