@@ -20,11 +20,6 @@ const isDeleting = ref(false)
 const message = ref({ type: '', text: '' })
 const oauthAccounts = ref<OAuthAccountsResponse | null>(null)
 const oauthFailed = ref(false)
-const isResending = ref(false)
-const verificationMessage = ref<{ type: 'success' | 'error'; text: string } | null>(null)
-
-// `null` = email non confirmé ; `undefined` (ancienne API) = pas d'information, on n'affiche rien
-const emailUnverified = computed(() => profile.value?.email_verified_at === null)
 
 const passwordStrength = computed(() => {
   const pwd = newPassword.value
@@ -58,26 +53,6 @@ async function fetchOAuthAccounts() {
   } catch (e) {
     console.error('Error fetching linked accounts:', e)
     oauthFailed.value = true
-  }
-}
-
-async function handleResendVerification() {
-  isResending.value = true
-  verificationMessage.value = null
-  try {
-    await UserService.resendVerificationEmail()
-    verificationMessage.value = { type: 'success', text: 'Lien envoyé, vérifie ta boîte mail.' }
-  } catch (e: any) {
-    if (e.response?.data?.code === 'already_verified') {
-      await fetchProfile()
-      return
-    }
-    verificationMessage.value = {
-      type: 'error',
-      text: e.response?.data?.error || "Impossible d'envoyer l'email pour le moment.",
-    }
-  } finally {
-    isResending.value = false
   }
 }
 
@@ -231,35 +206,6 @@ onMounted(() => {
           {{ profile?.created_at ? new Date(profile.created_at).getFullYear() : '2026' }}
         </p>
       </div>
-    </div>
-
-    <!-- Email verification -->
-    <div v-if="emailUnverified" class="mb-8 p-4 rounded-xl bg-surface border border-border">
-      <div class="flex items-center justify-between gap-4">
-        <div class="min-w-0">
-          <div class="text-sm font-medium text-text">Email non confirmé</div>
-          <div class="text-xs text-text-muted leading-relaxed">
-            Confirme {{ profile?.email }} avec le lien reçu à l'inscription pour sécuriser ton
-            compte.
-          </div>
-        </div>
-        <Button
-          class="shrink-0"
-          severity="outline"
-          :disabled="isResending"
-          :label="isResending ? 'Envoi...' : 'Renvoyer le lien'"
-          @click="handleResendVerification"
-        />
-      </div>
-      <p
-        v-if="verificationMessage"
-        :class="[
-          'text-xs mt-3',
-          verificationMessage.type === 'success' ? 'text-green-500' : 'text-red-500',
-        ]"
-      >
-        {{ verificationMessage.text }}
-      </p>
     </div>
 
     <!-- Settings Sections -->

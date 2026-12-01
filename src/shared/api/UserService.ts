@@ -7,8 +7,6 @@ export interface User {
     email: string
     full_name: string
     created_at: string
-    /** null tant que l'email n'est pas confirmé ; absent sur une ancienne API */
-    email_verified_at?: string | null
 }
 
 export interface AuthResponse {
@@ -98,14 +96,6 @@ export const UserService = {
 
   async unlinkOAuthAccount(provider: OAuthProvider): Promise<AxiosResponse<{ message: string }>> {
     return api.delete(`/users/me/oauth/${provider}`)
-  },
-
-  async verifyEmail(token: string): Promise<AxiosResponse<{ message: string }>> {
-    return api.post('/auth/verify-email', { token })
-  },
-
-  async resendVerificationEmail(): Promise<AxiosResponse<{ message: string }>> {
-    return api.post('/users/me/email/verification')
   },
 
   async register(data: RegisterRequest): Promise<AxiosResponse<User>> {

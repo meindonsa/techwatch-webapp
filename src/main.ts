@@ -4,7 +4,8 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './core/router'
 import { createPinia } from 'pinia'
-import { useSocketStore } from '@/core/stores/socket.ts'
+// WebSocket désactivé pour le moment (côté API aussi)
+// import { useSocketStore } from '@/core/stores/socket.ts'
 
 const app = createApp(App)
 
@@ -13,7 +14,7 @@ const app = createApp(App)
 app.use(createPinia())
 app.use(router)
 
-// Initialize socket connection
-useSocketStore()
+// Initialize socket connection (désactivé pour le moment)
+// useSocketStore()
 
 app.mount('#app')
