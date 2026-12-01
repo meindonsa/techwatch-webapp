@@ -6,6 +6,14 @@ const api = axios.create({
   timeout: 30000,
 })
 
+const ANONYMOUS_AUTH_URLS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/oauth/exchange',
+]
+
 api.interceptors.request.use(
   (config) => {
     const userStore = useUserStore();
@@ -38,9 +46,11 @@ api.interceptors.response.use(
       return Promise.reject(error)
     }
 
-    // L'échange du code OAuth se fait sans session : une 401 signifie « code invalide ou expiré »,
-    // pas « access token expiré ». On laisse la page /oauth/callback gérer l'erreur.
-    if (originalRequest?.url?.includes('/auth/oauth/exchange')) {
+    // Endpoints appelés sans session : une 401 signifie « identifiants / code invalide »,
+    // pas « access token expiré ». On laisse la page afficher le message renvoyé par l'API
+    // au lieu de tenter un refresh puis de recharger la page.
+    const isAnonymousAuthCall = ANONYMOUS_AUTH_URLS.some((u) => originalRequest?.url?.includes(u))
+    if (isAnonymousAuthCall) {
       return Promise.reject(error)
     }
 
