@@ -11,6 +11,7 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   invalid_code: 'Le lien de connexion a expiré. Réessaie.',
   not_configured: "Ce mode de connexion n'est pas disponible pour le moment.",
   provider_error: 'Le service de connexion ne répond pas. Réessaie dans un instant.',
+  too_many_requests: 'Trop de tentatives. Patiente une minute puis réessaie.',
 }
 
 const DEFAULT_MESSAGE = 'Une erreur est survenue lors de la connexion'
