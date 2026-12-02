@@ -19,9 +19,13 @@ onMounted(async () => {
   try {
     await userStore.loginWithCode(code)
     router.replace('/')
-  } catch {
-    // Code invalide, expiré ou déjà utilisé
-    router.replace({ name: 'login', query: { error: 'invalid_code' } })
+  } catch (e: any) {
+    // 401 = code invalide, expiré ou déjà utilisé ; sinon (429, 5xx, réseau) le code n'est pas en cause
+    const status = e?.response?.status
+    const error =
+      status === 401 ? 'invalid_code' : status === 429 ? 'too_many_requests' : 'provider_error'
+    console.error("[OAuth] échec de l'échange du code", status ?? e?.message)
+    router.replace({ name: 'login', query: { error } })
   }
 })
 </script>
